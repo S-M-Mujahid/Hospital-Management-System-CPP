@@ -1,47 +1,70 @@
 # Hospital Management System (C++17)
 
-A beginner-friendly console semester project for managing patients, doctors, appointments, medical history, emergency triage, and department routes. Records persist as CSV files in `data/`. Demo login: `admin` / `admin123`.
+A console-based Hospital Management System developed as a Software Engineering semester project. It manages patients, doctors, appointments, medical history, emergency triage, and hospital department routes. Records are stored persistently using CSV files in the `data/` directory.
 
-## Build and run
-
-```sh
-g++ -std=c++17 -Wall -Wextra -pedantic -Iinclude src/main.cpp src/Person.cpp src/Patient.cpp src/Doctor.cpp src/Appointment.cpp src/Hospital.cpp -o hospital
-./hospital
-```
-
-Alternatively, use CMake 3.16+ (`cmake -S . -B build`, `cmake --build build`). Run from the project root so the relative `data/` directory is used.
+Default local login: `admin` / `admin123`.
 
 ## Features
 
-- Login and dashboard with exit/back choices
-- Patient and doctor add, view, search, update, and delete; patient ID and name lookup
-- Appointment booking, browsing/navigation, and first-in-first-out waiting queue
-- Patient visit history, emergency triage by severity, and department navigation
-- CSV persistence in `data/patients.csv`, `data/doctors.csv`, `data/appointments.csv`, and `data/history.csv`
-- Input range checks, required text checks, and bounded array-backed record lists
-- Add-operation undo stack for patient, doctor, and appointment additions
+- Login and dashboard with exit options
+- Patient and doctor record creation, listing, searching, updating, and deletion
+- Appointment booking, browsing, previous/next navigation, and a first-in-first-out waiting queue
+- Patient medical history stored in `data/history.csv`
+- Emergency triage ordered by severity
+- Hospital department traversal and route calculations
+- CSV persistence for patients, doctors, appointments, and medical history
+- Input validation, bounded record lists, and an undo stack for recent additions
 
-## DSA in hospital workflows
+## Data structures and algorithms
 
 | Concept | Hospital use |
 |---|---|
 | Static array list | Bounded patient, doctor, and appointment records |
 | Singly linked list | Patient medical history entries |
 | Doubly linked list | Previous/next appointment navigation |
-| Circular list | Rotating doctor duty assignments |
+| Circular linked list | Rotating doctor duty assignments |
 | Stack | Undo the latest add operation |
-| Queue | Normal patient waiting list |
-| BST / AVL / binary search | Patient ID index and lookup |
-| Heap / priority queue | Emergency triage, highest severity first |
-| Hashing | Patient ID index for fast lookup |
+| Queue | Normal appointment waiting list |
+| Binary search tree and AVL tree | Patient ID lookup |
+| Heap / priority queue | Emergency triage by severity |
+| Hash table | Fast patient ID index |
 | Linear search | Patient name and doctor text searches |
-| Bubble, selection, insertion, merge sort | Patient records can be sorted by name |
-| Adjacency matrix, BFS, DFS | Connected hospital department traversal |
-| Dijkstra | Shortest weighted department route |
-| Prim | Minimum-weight department connection plan |
+| Bubble, selection, insertion, and merge sort | Sorting patient records by name |
+| Adjacency matrix, BFS, and DFS | Hospital department connections and traversal |
+| Dijkstra's algorithm | Shortest weighted department route |
+| Prim's algorithm | Minimum spanning connections between departments |
 
-## OOP
+## Object-oriented design
 
-`Person` is an abstract base class. `Patient` and `Doctor` inherit its shared identity fields and implement virtual role/CSV methods. `Hospital` encapsulates records and coordinates relationships between patients, doctors, appointments, histories, and operational structures.
+`Person` is an abstract base class. `Patient` and `Doctor` inherit its shared identity fields and implement virtual role and CSV methods. `Hospital` encapsulates records and coordinates relationships between patients, doctors, appointments, histories, and operational data structures.
 
-This project is an educational demo. Its sample login is not suitable for real patient data.
+## Build and run
+
+### Direct C++17 build
+
+```sh
+g++ -std=c++17 -Wall -Wextra -pedantic -Iinclude src/main.cpp src/Person.cpp src/Patient.cpp src/Doctor.cpp src/Appointment.cpp src/Hospital.cpp -o hospital
+./hospital
+```
+
+On Windows PowerShell, run the generated executable with `./hospital.exe`.
+
+### CMake
+
+```sh
+cmake -S . -B build
+cmake --build build
+```
+
+Run the application from the project root so its relative `data/` paths resolve correctly.
+
+## Project structure
+
+```text
+include/       C++ class and application headers
+src/           Application implementation and entry point
+data/          CSV records used by the application
+.vscode/       Build task and launch configuration
+CMakeLists.txt CMake build definition
+README.md      Project documentation
+```

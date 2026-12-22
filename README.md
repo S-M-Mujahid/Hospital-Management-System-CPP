@@ -60,7 +60,7 @@ ctest --test-dir build -C Release --output-on-failure
 
 Run the application from the project root so its relative `data/` paths resolve correctly.
 
-CTest runs manual structure tests for hash collisions and table capacity, queue capacity and FIFO order, equal-priority and full heap operations, and circular-list traversal/deletion. On Windows it also runs hospital integration tests for input validation, record relationships and capacities, list insertion/deletion, CSV preservation, graph traversal, triage, login/EOF behavior, and undo-stack overflow. To run that suite directly, use `powershell -NoProfile -ExecutionPolicy Bypass -File tests/reliability_tests.ps1 -Executable build/hospital.exe -ProjectRoot .`.
+CTest runs manual structure tests for hash collisions and table capacity, queue capacity and FIFO order, equal-priority and full heap operations, and circular-list traversal/deletion. On Windows it also runs hospital integration tests for all four AVL insertion rotations, input validation, record relationships and capacities, list insertion/deletion, CSV preservation, graph traversal, triage, login/EOF behavior, and undo-stack overflow. To run that suite directly, use `powershell -NoProfile -ExecutionPolicy Bypass -File tests/reliability_tests.ps1 -Executable build/hospital.exe -ProjectRoot .`.
 
 ## Project structure
 

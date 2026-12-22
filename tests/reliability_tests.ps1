@@ -31,6 +31,22 @@ function Invoke-Hospital([string]$Name, [string[]]$Lines, [bool]$Seed = $true) {
     return [pscustomobject]@{ Directory = $work; Output = ($output -join "`n") }
 }
 
+function Invoke-PatientTreeCase([string]$Name, [int[]]$Ids) {
+    $work = Join-Path $suiteRoot $Name
+    $data = Join-Path $work 'data'
+    New-Item -ItemType Directory -Force -Path $data | Out-Null
+    $rows = for ($i=0; $i -lt $Ids.Count; ++$i) { "$($Ids[$i]),TreePatient$i,30,Checkup,000-000-0001" }
+    [System.IO.File]::WriteAllLines((Join-Path $data 'patients.csv'), $rows, [System.Text.UTF8Encoding]::new($false))
+    foreach ($file in @('doctors.csv','appointments.csv','history.csv')) { [System.IO.File]::WriteAllText((Join-Path $data $file), '') }
+    [System.IO.File]::WriteAllLines((Join-Path $work 'input.txt'), @('admin','admin123','1','3',[string]$Ids[1],'0','0'))
+    Push-Location $work
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { $output = @(Get-Content input.txt | & $Executable 2>&1); $code = $LASTEXITCODE } finally { Pop-Location; $ErrorActionPreference = $previousPreference }
+    if ($code -ne 0) { throw "$Name tree case exited with code $code.`n$($output -join "`n")" }
+    return ($output -join "`n")
+}
+
 try {
     $sampleLines = @(
         'admin','admin123',
@@ -101,6 +117,17 @@ try {
     Assert-Contains $appointmentDelete.Output '2,2,2,2026-12-29,Diabetes management review' 'appointment forward traversal after deletion'
     if ((Get-Content (Join-Path $appointmentDelete.Directory 'data\appointments.csv')).Count -ne 2) { throw 'Appointment deletion did not persist the expected records.' }
     $passed++
+
+    foreach ($rotationCase in @(
+        @{ Name = 'avl-left-left'; Ids = @(30,20,10) },
+        @{ Name = 'avl-right-right'; Ids = @(10,20,30) },
+        @{ Name = 'avl-left-right'; Ids = @(30,10,20) },
+        @{ Name = 'avl-right-left'; Ids = @(10,30,20) }
+    )) {
+        $treeOutput = Invoke-PatientTreeCase $rotationCase.Name $rotationCase.Ids
+        Assert-Contains $treeOutput 'BST: found; AVL: found; hash index: found; binary search: found' $rotationCase.Name
+        $passed++
+    }
 
     $dutyDelete = Invoke-Hospital 'duty-single-delete' @('admin','admin123','2','1','Temporary Doctor','General','30','5','1','6','0','0','0') $false
     Assert-Contains $dutyDelete.Output 'Doctor deleted.' 'circular duty node deletion'

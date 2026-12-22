@@ -1,4 +1,5 @@
-﻿#include "ManualDataStructures.h"
+#include "ManualDataStructures.h"
+#include <iostream>
 
 // The hash table uses linear probing. State 2 marks a removed slot so a
 // search can continue through entries that were inserted after it.
@@ -139,6 +140,18 @@ bool ManualEmergencyHeap::remove(EmergencyRecord& value) {
         values[index] = last;
     }
     return true;
+}
+
+void ManualEmergencyHeap::display() const {
+    if (empty()) {
+        std::cout << "No emergency patients.\n";
+        return;
+    }
+    std::cout << "Emergency heap order:\n";
+    for (int i = 0; i < itemCount; ++i) {
+        std::cout << "Patient " << values[i].patientId << " severity "
+                  << values[i].severity << " | " << values[i].reason << '\n';
+    }
 }
 
 bool ManualEmergencyHeap::empty() const { return itemCount == 0; }

@@ -139,8 +139,8 @@ void Hospital::appointmentMenu(){
     }
 }
 void Hospital::historyMenu(){
-    for(;;){cout<<"\n--- MEDICAL HISTORY ---\n1 Add note  2 View history  3 Delete first  4 Delete last  5 Delete by date  6 View in reverse  0 Back\n";int choice=number("Choice: ",0,6);if(!choice)return;int id=number("Patient ID: ",1);if(patientHash.find(id)<0){cout<<"Patient not found.\n";continue;}
-        if(choice==1){string date=line("Date (YYYY-MM-DD): "),note=line("Visit note: ");if(!validDate(date)||!safeField(note)){cout<<"Use a real date in YYYY-MM-DD format and a note of 1-120 characters without commas.\n";continue;}HistoryNode* item=new HistoryNode(date,note);item->patientId=id;item->next=historyHead;historyHead=item;saveHistory();}
+    for(;;){cout<<"\n--- MEDICAL HISTORY ---\n1 Add note at beginning  2 View history  3 Delete first  4 Delete last  5 Delete by date  6 View in reverse  7 Add note at end  0 Back\n";int choice=number("Choice: ",0,7);if(!choice)return;int id=number("Patient ID: ",1);if(patientHash.find(id)<0){cout<<"Patient not found.\n";continue;}
+        if(choice==1||choice==7){string date=line("Date (YYYY-MM-DD): "),note=line("Visit note: ");if(!validDate(date)||!safeField(note)){cout<<"Use a real date in YYYY-MM-DD format and a note of 1-120 characters without commas.\n";continue;}HistoryNode* item=new HistoryNode(date,note);item->patientId=id;if(choice==1||!historyHead) {item->next=historyHead;historyHead=item;}else{HistoryNode* tail=historyHead;while(tail->next)tail=tail->next;tail->next=item;item->next=nullptr;}saveHistory();}
         else if(choice==2){bool found=false;for(HistoryNode* item=historyHead;item;item=item->next)if(item->patientId==id){cout<<item->date<<" | "<<item->note<<'\n';found=true;}if(!found)cout<<"No history found.\n";}
         else if(choice==6){displayHistoryReverse(historyHead,id);}
         else{
@@ -154,8 +154,9 @@ void Hospital::historyMenu(){
     }
 }
 void Hospital::emergencyMenu(){
-    for(;;){cout<<"\n--- EMERGENCY TRIAGE ---\n1 Register emergency  2 View highest priority  3 Treat next  0 Back\n";int choice=number("Choice: ",0,3);if(!choice)return;
+    for(;;){cout<<"\n--- EMERGENCY TRIAGE ---\n1 Register emergency  2 View highest priority  3 Treat next  4 View all priorities  0 Back\n";int choice=number("Choice: ",0,4);if(!choice)return;
         if(choice==1){int id=number("Patient ID: ",1),severity=number("Severity (1-5): ",1,5);if(patientHash.find(id)<0){cout<<"Patient not found.\n";continue;}string reason=line("Emergency reason: ");if(!safeField(reason)){cout<<"Reason must be 1-120 characters without commas.\n";continue;}EmergencyRecord item={id,severity,reason};if(!emergencies.insert(item))cout<<"Emergency queue is full.\n";else cout<<"Added to severity priority queue.\n";}
+        else if(choice==4)emergencies.display();
         else{EmergencyRecord item;if(!emergencies.top(item)){cout<<"No emergency patients.\n";continue;}cout<<"Patient "<<item.patientId<<" severity "<<item.severity<<" | "<<item.reason<<'\n';if(choice==3)emergencies.remove(item);}
     }
 }

@@ -26,7 +26,7 @@ Default local login: `admin` / `admin123`.
 | Array stack | Undo the latest add operation |
 | Circular array queue | Normal appointment waiting list |
 | Binary search tree and AVL tree | Patient ID lookup |
-| Array max heap | Emergency triage by severity |
+| Array max heap | Emergency triage by severity, with priority display and extraction |
 | Open-addressed hash table | Patient ID index with linear probing |
 | Linear search | Patient name and doctor text searches |
 | Binary search | Patient ID lookup over a manually sorted ID array |
@@ -60,7 +60,7 @@ ctest --test-dir build -C Release --output-on-failure
 
 Run the application from the project root so its relative `data/` paths resolve correctly.
 
-CTest runs manual structure tests for hash collisions and table capacity, queue capacity and FIFO order, equal-priority and full heap operations, and circular-list traversal/deletion. On Windows it also runs hospital integration tests for input validation, record relationships and capacities, list insertion/deletion, CSV preservation, graph traversal, login/EOF behavior, and undo-stack overflow. To run that suite directly, use `powershell -NoProfile -ExecutionPolicy Bypass -File tests/reliability_tests.ps1 -Executable build/hospital.exe -ProjectRoot .`.
+CTest runs manual structure tests for hash collisions and table capacity, queue capacity and FIFO order, equal-priority and full heap operations, and circular-list traversal/deletion. On Windows it also runs hospital integration tests for input validation, record relationships and capacities, list insertion/deletion, CSV preservation, graph traversal, triage, login/EOF behavior, and undo-stack overflow. To run that suite directly, use `powershell -NoProfile -ExecutionPolicy Bypass -File tests/reliability_tests.ps1 -Executable build/hospital.exe -ProjectRoot .`.
 
 ## Project structure
 

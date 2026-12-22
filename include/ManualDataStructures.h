@@ -49,6 +49,7 @@ public:
     bool insert(const EmergencyRecord& value);
     bool top(EmergencyRecord& value) const;
     bool remove(EmergencyRecord& value);
+    void display() const;
     bool empty() const;
     bool full() const;
     int size() const;

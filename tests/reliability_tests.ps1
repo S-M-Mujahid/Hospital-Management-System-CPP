@@ -62,12 +62,13 @@ try {
     Assert-Contains (Get-Content (Join-Path $historyAdd.Directory 'data\history.csv') -Raw) '2026-12-20,Valid note' 'history persistence'
     $passed++
 
-    $historyList = Invoke-Hospital 'history-linked-list-operations' @('admin','admin123','4','1','1','2027-01-01','First new note','1','1','2027-01-02','Second new note','2','1','6','1','3','1','4','1','5','1','2027-01-01','2','1','0','0')
+    $historyList = Invoke-Hospital 'history-linked-list-operations' @('admin','admin123','4','1','1','2027-01-01','First new note','1','1','2027-01-02','Second new note','7','1','2027-01-03','Last appended note','2','1','6','1','3','1','4','1','5','1','2027-01-01','4','1','2','1','0','0')
     Assert-Contains $historyList.Output 'First new note' 'history forward traversal'
     Assert-Contains $historyList.Output 'Second new note' 'history reverse traversal'
+    Assert-Contains $historyList.Output 'Last appended note' 'history tail insertion'
     Assert-Contains $historyList.Output 'History entry deleted.' 'history head/tail/specific deletion'
     Assert-Contains $historyList.Output 'No history found.' 'empty patient history after deletion'
-    if ((Get-Content (Join-Path $historyList.Directory 'data\history.csv')).Count -ne 4) { throw 'History linked-list deletion did not persist the expected records.' }
+    if ((Get-Content (Join-Path $historyList.Directory 'data\history.csv')).Count -ne 4) { throw 'History linked-list insertion/deletion did not persist the expected records.' }
     $passed++
 
     $singleDir = Join-Path $suiteRoot 'single-record-delete'
@@ -110,6 +111,12 @@ try {
     Assert-Contains $graph.Output 'BFS: Reception -> Emergency -> Pharmacy -> Cardiology -> Surgery -> Radiology -> end' 'department breadth-first traversal'
     Assert-Contains $graph.Output 'DFS: Reception -> Emergency -> Cardiology -> Surgery -> Radiology -> Pharmacy -> end' 'department depth-first traversal'
     Assert-Contains $graph.Output 'Prim total weight:' 'department spanning tree'
+    $passed++
+
+    $triage = Invoke-Hospital 'emergency-heap-workflow' @('admin','admin123','5','1','1','2','Minor','1','2','5','Critical','4','3','2','0','0')
+    Assert-Contains $triage.Output 'Emergency heap order:' 'manual heap display'
+    Assert-Contains $triage.Output 'Patient 2 severity 5 | Critical' 'highest-severity heap entry'
+    Assert-Contains $triage.Output 'Patient 1 severity 2 | Minor' 'remaining heap entry after extraction'
     $passed++
 
     $maxIdDir = Join-Path $suiteRoot 'maximum-id'

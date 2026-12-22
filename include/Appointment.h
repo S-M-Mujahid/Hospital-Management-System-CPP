@@ -8,6 +8,8 @@ public:
     Appointment() = default;
     Appointment(int id,int patientId,int doctorId,std::string date,std::string reason);
     int getId() const;
+    int getPatientId() const;
+    int getDoctorId() const;
     std::string toCSV() const;
     static Appointment fromCSV(const std::string& line);
 };

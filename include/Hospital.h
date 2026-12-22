@@ -42,7 +42,8 @@ class Hospital {
     std::queue<int> waitingQueue;
     std::priority_queue<Emergency,std::vector<Emergency>,EmergencyCompare> emergencies;
     const std::string dataDir = "data/";
-    bool login(); void loadData(); void rebuildIndexes(); void savePatients() const; void saveDoctors() const; void saveAppointments() const;
+    bool patientsWritable{true}, doctorsWritable{true}, appointmentsWritable{true}, historyWritable{true};
+    bool login(); void loadData(); void rebuildIndexes(); void savePatients() const; void saveDoctors() const; void saveAppointments() const; void saveHistory() const;
     int nextPatientId() const; int nextDoctorId() const; int nextAppointmentId() const;
     void dashboard(); void patientMenu(); void doctorMenu(); void appointmentMenu(); void historyMenu(); void emergencyMenu(); void departmentMenu(); void undoLast();
     void searchPatient(); void sortPatients(); void sortDoctors(); void rebuildAppointmentList();

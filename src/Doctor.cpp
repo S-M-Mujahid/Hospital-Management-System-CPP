@@ -1,10 +1,11 @@
 #include "Doctor.h"
 #include <sstream>
+#include <cctype>
 Doctor::Doctor(int value,std::string n,int a,std::string s):Person(value,std::move(n),a),specialization(std::move(s)){}
 std::string Doctor::getSpecialization() const { return specialization; }
 std::string Doctor::role() const { return "Doctor"; }
 std::string Doctor::toCSV() const { std::ostringstream o; o<<id<<','<<name<<','<<age<<','<<specialization; return o.str(); }
 Doctor Doctor::fromCSV(const std::string& line) {
-    std::stringstream s(line); std::string x[4]; for(auto& v:x) if(!std::getline(s,v,',')) return {};
-    try { return Doctor(std::stoi(x[0]),x[1],std::stoi(x[2]),x[3]); } catch(...) { return {}; }
+    std::string clean=line;if(!clean.empty()&&clean.back()=='\r')clean.pop_back();std::stringstream s(clean); std::string x[4],extra; for(auto& v:x) if(!std::getline(s,v,',')) return {}; if(std::getline(s,extra,','))return {};
+    try { std::size_t used0=0,used2=0;for(char c:x[0])if(!std::isdigit(static_cast<unsigned char>(c)))return {};for(char c:x[2])if(!std::isdigit(static_cast<unsigned char>(c)))return {};int id=std::stoi(x[0],&used0),age=std::stoi(x[2],&used2);if(used0!=x[0].size()||used2!=x[2].size()||id<=0||age<20||age>100||x[1].empty()||x[1].size()>120||x[3].empty()||x[3].size()>120)return {};for(const auto& field:x)if(field.find_first_of("\r\n")!=std::string::npos)return {};return Doctor(id,x[1],age,x[3]); } catch(...) { return {}; }
 }

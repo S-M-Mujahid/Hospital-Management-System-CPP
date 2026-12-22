@@ -54,9 +54,12 @@ On Windows PowerShell, run the generated executable with `./hospital.exe`.
 ```sh
 cmake -S . -B build
 cmake --build build
+ctest --test-dir build -C Release --output-on-failure
 ```
 
 Run the application from the project root so its relative `data/` paths resolve correctly.
+
+The Windows CTest target runs the automated reliability integration suite. To run it directly, use `powershell -NoProfile -ExecutionPolicy Bypass -File tests/reliability_tests.ps1 -Executable build/hospital.exe -ProjectRoot .`.
 
 ## Project structure
 

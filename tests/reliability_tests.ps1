@@ -81,6 +81,19 @@ try {
     Assert-Contains $invalidDoctor.Output 'Doctor not found.' 'invalid doctor reference'
     $passed++
 
+    $maxIdDir = Join-Path $suiteRoot 'maximum-id'
+    $maxIdData = Join-Path $maxIdDir 'data'
+    New-Item -ItemType Directory -Force -Path $maxIdData | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $maxIdData 'patients.csv'), "2147483647,Maximum ID,30,Checkup,000-000-0001`n")
+    foreach ($file in @('doctors.csv','appointments.csv','history.csv')) { [System.IO.File]::WriteAllText((Join-Path $maxIdData $file), '') }
+    [System.IO.File]::WriteAllLines((Join-Path $maxIdDir 'input.txt'), @('admin','admin123','1','1','0','0'))
+    Push-Location $maxIdDir
+    try { $maxIdOutput = @(Get-Content input.txt | & $Executable 2>&1); $maxIdExit = $LASTEXITCODE } finally { Pop-Location }
+    if ($maxIdExit -ne 0) { throw 'Maximum ID case crashed.' }
+    Assert-Contains ($maxIdOutput -join "`n") 'Patient ID space is exhausted.' 'maximum patient ID handling'
+    if ((Get-Content (Join-Path $maxIdData 'patients.csv')).Count -ne 1) { throw 'Maximum ID case changed the original CSV.' }
+    $passed++
+
     $textLimit = ('x' * 121) -join ''
     $textCase = Invoke-Hospital 'text-validation' @('admin','admin123','1','1','25',$textLimit,'Flu','000-000-0001','1','26','O''Neil-Clinic','Cold','000-000-0002','3','O''Neil','0','0') $false
     Assert-Contains $textCase.Output 'Text fields must be 1-120 characters' 'long text validation'

@@ -5,14 +5,13 @@
       "name": "Run Hospital Management System",
       "type": "cppdbg",
       "request": "launch",
-      "program": "${workspaceFolder}/hospital",
+      "program": "${workspaceFolder}/hospital.exe",
       "args": [],
       "stopAtEntry": false,
       "cwd": "${workspaceFolder}",
       "environment": [],
       "externalConsole": true,
       "MIMode": "gdb",
-      "miDebuggerPath": "/usr/bin/gdb",
       "preLaunchTask": "Build Hospital Management System"
     }
   ]

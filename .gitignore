@@ -1,0 +1,9 @@
+hospital
+hospital.exe
+build/
+*.o
+*.obj
+*.exe
+data/*.csv
+!data/.gitkeep
+.vscode/*.log

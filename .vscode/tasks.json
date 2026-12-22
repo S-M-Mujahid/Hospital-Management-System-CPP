@@ -5,7 +5,7 @@
       "label": "Build Hospital Management System",
       "type": "shell",
       "command": "g++",
-      "args": ["-std=c++17", "-Wall", "-Wextra", "-pedantic", "-Iinclude", "src/main.cpp", "src/Person.cpp", "src/Patient.cpp", "src/Doctor.cpp", "src/Appointment.cpp", "src/Hospital.cpp", "-o", "hospital.exe"],
+      "args": ["-std=c++17", "-Wall", "-Wextra", "-pedantic", "-Iinclude", "src/main.cpp", "src/Person.cpp", "src/Patient.cpp", "src/Doctor.cpp", "src/Appointment.cpp", "src/ManualDataStructures.cpp", "src/Hospital.cpp", "-o", "hospital.exe"],
       "group": {"kind": "build", "isDefault": true},
       "problemMatcher": ["$gcc"]
     }

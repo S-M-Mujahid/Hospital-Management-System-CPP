@@ -36,12 +36,12 @@ try {
         'admin','admin123',
         '1','3','1','4','999999','5','999999','5','1','6','1','6','2','6','3','6','4','0',
         '2','2','6','5','1','0',
-        '3','6','3','4','5','999999','5','1','5','2','6','6','0',
+        '3','6','3','4','5','999999','5','1','5','2','8','6','6','0',
         '4','2','1','0',
         '5','2','0','7','0','0'
     )
     $sample = Invoke-Hospital 'sample-workflows' $sampleLines
-    foreach ($value in @('Patient 1 | Amina Rahman | Hypertension','BST: found; AVL: found; hash index: found','Patient not found.','Patient has linked appointments or medical history and cannot be deleted.','Dr. Nadia Hussain','On duty: Dr. 1','Queue empty.','Serving patient 1.','Serving patient 2.','No emergency patients.','Nothing to undo.','Sorted using selected algorithm.')) { Assert-Contains $sample.Output $value 'sample workflow' }
+    foreach ($value in @('Patient 1 | Amina Rahman | Hypertension','BST: found; AVL: found; hash index: found; binary search: found','Patient not found.','Patient has linked appointments or medical history and cannot be deleted.','Dr. Nadia Hussain','On duty: Dr. 1','Queue empty.','Waiting patients: 1 -> 2','Serving patient 1.','Serving patient 2.','No emergency patients.','Nothing to undo.','Sorted using selected algorithm.')) { Assert-Contains $sample.Output $value 'sample workflow' }
     Assert-Contains $sample.Output 'Patient has linked appointments or medical history and cannot be deleted.' 'linked patient deletion guard'
     Assert-Contains $sample.Output 'Doctor has linked appointments and cannot be deleted.' 'linked doctor deletion guard'
     $passed++
@@ -62,6 +62,14 @@ try {
     Assert-Contains (Get-Content (Join-Path $historyAdd.Directory 'data\history.csv') -Raw) '2026-12-20,Valid note' 'history persistence'
     $passed++
 
+    $historyList = Invoke-Hospital 'history-linked-list-operations' @('admin','admin123','4','1','1','2027-01-01','First new note','1','1','2027-01-02','Second new note','2','1','6','1','3','1','4','1','5','1','2027-01-01','2','1','0','0')
+    Assert-Contains $historyList.Output 'First new note' 'history forward traversal'
+    Assert-Contains $historyList.Output 'Second new note' 'history reverse traversal'
+    Assert-Contains $historyList.Output 'History entry deleted.' 'history head/tail/specific deletion'
+    Assert-Contains $historyList.Output 'No history found.' 'empty patient history after deletion'
+    if ((Get-Content (Join-Path $historyList.Directory 'data\history.csv')).Count -ne 4) { throw 'History linked-list deletion did not persist the expected records.' }
+    $passed++
+
     $singleDir = Join-Path $suiteRoot 'single-record-delete'
     $singleData = Join-Path $singleDir 'data'
     New-Item -ItemType Directory -Force -Path $singleData | Out-Null
@@ -73,12 +81,35 @@ try {
     if ($singleExit -ne 0) { throw 'Single-patient deletion case crashed.' }
     $singleText = $singleOutput -join "`n"
     Assert-Contains $singleText 'Patient deleted.' 'unlinked patient deletion'
-    Assert-Contains $singleText 'Patient not found (BST not found, AVL not found, hash not found).' 'tree indexes after delete'
+    Assert-Contains $singleText 'Patient not found (BST not found, AVL not found, hash not found, binary search not found).' 'tree indexes after delete'
     if ((Get-Item (Join-Path $singleData 'patients.csv')).Length -ne 0) { throw 'Deleted patient remained in CSV.' }
+    $passed++
+
+    $positionCase = Invoke-Hospital 'patient-array-positions' @('admin','admin123','1','7','1','20','Zulu','Checkup','000-000-0001','7','2','25','Mike','Checkup','000-000-0002','7','3','2','30','Alpha','Cold','000-000-0003','2','5','1','5','2','2','0','0') $false
+    Assert-Contains $positionCase.Output 'Patient inserted at position. ID 3.' 'patient insertion before reference'
+    Assert-Contains $positionCase.Output '3 | Alpha | age 30' 'patient array head and tail deletion'
+    if ((Get-Content (Join-Path $positionCase.Directory 'data\patients.csv')).Count -ne 1) { throw 'Patient positional insert/delete did not persist the expected remaining record.' }
     $passed++
 
     $invalidDoctor = Invoke-Hospital 'invalid-doctor-reference' @('admin','admin123','3','1','1','999999','0','0')
     Assert-Contains $invalidDoctor.Output 'Doctor not found.' 'invalid doctor reference'
+    $passed++
+
+    $appointmentDelete = Invoke-Hospital 'appointment-list-delete' @('admin','admin123','3','7','1','7','3','7','5','2','0','0')
+    Assert-Contains $appointmentDelete.Output 'Appointment deleted.' 'doubly linked appointment head/middle/tail deletion'
+    Assert-Contains $appointmentDelete.Output '2,2,2,2026-12-29,Diabetes management review' 'appointment forward traversal after deletion'
+    if ((Get-Content (Join-Path $appointmentDelete.Directory 'data\appointments.csv')).Count -ne 2) { throw 'Appointment deletion did not persist the expected records.' }
+    $passed++
+
+    $dutyDelete = Invoke-Hospital 'duty-single-delete' @('admin','admin123','2','1','Temporary Doctor','General','30','5','1','6','0','0','0') $false
+    Assert-Contains $dutyDelete.Output 'Doctor deleted.' 'circular duty node deletion'
+    Assert-Contains $dutyDelete.Output 'No doctor duty schedule is available.' 'empty circular duty list'
+    $passed++
+
+    $graph = Invoke-Hospital 'department-graph' @('admin','admin123','6','0','5','0') $false
+    Assert-Contains $graph.Output 'BFS: Reception -> Emergency -> Pharmacy -> Cardiology -> Surgery -> Radiology -> end' 'department breadth-first traversal'
+    Assert-Contains $graph.Output 'DFS: Reception -> Emergency -> Cardiology -> Surgery -> Radiology -> Pharmacy -> end' 'department depth-first traversal'
+    Assert-Contains $graph.Output 'Prim total weight:' 'department spanning tree'
     $passed++
 
     $maxIdDir = Join-Path $suiteRoot 'maximum-id'
@@ -95,6 +126,28 @@ try {
     $passed++
 
     $textLimit = ('x' * 121) -join ''
+    $undoView = Invoke-Hospital 'undo-stack-view' @('admin','admin123','1','1','22','Recent Patient','Flu','000-000-0010','0','8','0') $false
+    Assert-Contains $undoView.Output 'Recent additions (latest first):' 'undo stack traversal'
+    Assert-Contains $undoView.Output 'Patient ID 1' 'undo stack peek/display'
+    $passed++
+
+    $stackDir = Join-Path $suiteRoot 'undo-stack-capacity'
+    $stackData = Join-Path $stackDir 'data'
+    New-Item -ItemType Directory -Force -Path $stackData | Out-Null
+    foreach ($file in @('patients.csv','doctors.csv','appointments.csv','history.csv')) { [System.IO.File]::WriteAllText((Join-Path $stackData $file), '') }
+    $stackLines = [System.Collections.Generic.List[string]]::new()
+    foreach ($value in @('admin','admin123','2')) { $stackLines.Add($value) }
+    for ($i=0; $i -lt 1001; ++$i) { foreach ($value in @('1','Temporary Doctor','General','30','5','1')) { $stackLines.Add($value) } }
+    $stackLines.Add('0'); $stackLines.Add('0')
+    [System.IO.File]::WriteAllLines((Join-Path $stackDir 'input.txt'), $stackLines, [System.Text.UTF8Encoding]::new($false))
+    Push-Location $stackDir
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { $stackOutput = @(Get-Content input.txt | & $Executable 2>&1); $stackExit = $LASTEXITCODE } finally { Pop-Location; $ErrorActionPreference = $previousPreference }
+    if ($stackExit -ne 0) { throw 'Undo stack capacity case crashed.' }
+    Assert-Contains ($stackOutput -join "`n") 'Undo stack is full; this operation cannot be undone.' 'undo stack overflow'
+    $passed++
+
     $textCase = Invoke-Hospital 'text-validation' @('admin','admin123','1','1','25',$textLimit,'Flu','000-000-0001','1','26','O''Neil-Clinic','Cold','000-000-0002','3','O''Neil','0','0') $false
     Assert-Contains $textCase.Output 'Text fields must be 1-120 characters' 'long text validation'
     Assert-Contains $textCase.Output 'Added patient ID 1.' 'apostrophe input'

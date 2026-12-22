@@ -5,7 +5,7 @@ A beginner-friendly console semester project for managing patients, doctors, app
 ## Build and run
 
 ```sh
-g++ -std=c++17 -Wall -Wextra -pedantic -Iinclude src/main.cpp src/Person.cpp src/Patient.cpp src/Doctor.cpp src/Appointment.cpp src/Hospital.cpp src/DataStructures.cpp -o hospital
+g++ -std=c++17 -Wall -Wextra -pedantic -Iinclude src/main.cpp src/Person.cpp src/Patient.cpp src/Doctor.cpp src/Appointment.cpp src/Hospital.cpp -o hospital
 ./hospital
 ```
 
